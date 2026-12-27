@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDM 妊娠糖尿病臨床速查儀表板 v3.0（醫師門診版）</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Inter 與 Noto Sans TC 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            medTeal: '#0f766e',
+            medTealDark: '#115e59',
+            medBlue: '#1d4ed8',
+            medSlate: '#1e293b',
+            medBg: '#f1f5f9',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 嚴格鎖定單頁免捲動架構 (100vh, overflow: hidden) */
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 主頁籤切換動畫 */
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.14s ease-out;
+    }
+
+    /* 子頁籤切換動畫 */
+    .sub-panel {
+      display: none;
+      height: 100%;
+    }
+    .sub-panel.active {
+      display: grid;
+      animation: fadeIn 0.14s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 實證出處註解徽章 */
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.25rem;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .cite-ada   { background-color: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+    .cite-acog  { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .cite-tw    { background-color: #e0e7ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .cite-study { background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .cite-fda   { background-color: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+
+    /* 隱藏數字輸入框箭頭 */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none sm:select-auto">
+
+  <!-- ======================================================================= -->
+  <!-- 頂部固定導覽列 (Compact Header + 5 Main Tabs)                           -->
+  <!-- ======================================================================= -->
+  <header class="shrink-0 bg-white border-b border-slate-200 shadow-sm px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 z-20">
+    <!-- 品牌與版本 -->
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-medTeal text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+        GDM
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-sm font-bold text-slate-800 leading-tight tracking-tight">
+            妊娠糖尿病臨床速查儀表板
+          </h1>
+          <span class="px-1.5 py-0.5 rounded bg-teal-50 text-medTeal border border-teal-200 text-[10px] font-bold">v3.0 醫師門診版</span>
+        </div>
+        <p class="text-[10.5px] text-slate-500 leading-tight">
+          ADA 2026/2027・ACOG PB 190・IADPSG・2025 台灣母胎醫學會・FDA PLLR
+        </p>
+      </div>
+    </div>
+
+    <!-- 5 個主導覽頁籤 -->
+    <nav class="flex items-center gap-1" role="tablist" aria-label="GDM 臨床主分類">
+      <button type="button" data-tab="1" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-medTeal text-white border-medTeal shadow-sm">
+        <span class="px-1 rounded bg-white/20 text-[10px] font-mono">1</span>
+        <span>定義・診斷・A1/A2與目標</span>
+      </button>
+      <button type="button" data-tab="2" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+        <span class="px-1 rounded bg-slate-200/80 text-slate-600 text-[10px] font-mono">2</span>
+        <span>未控風險與機轉圖解</span>
+      </button>
+      <button type="button" data-tab="3" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+        <span class="px-1 rounded bg-slate-200/80 text-slate-600 text-[10px] font-mono">3</span>
+        <span>飲食運動・斷醣風險・NST/BPP監控</span>
+      </button>
+      <button type="button" data-tab="4" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+        <span class="px-1 rounded bg-slate-200/80 text-slate-600 text-[10px] font-mono">4</span>
+        <span>藥物查證（胰島素/口服/禁用）</span>
+      </button>
+      <button type="button" data-tab="5" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+        <span class="px-1 rounded bg-slate-200/80 text-slate-600 text-[10px] font-mono">5</span>
+        <span>國際指引與文獻總表</span>
+      </button>
+    </nav>
+
+    <!-- 快捷鍵提示 -->
+    <div class="hidden 2xl:flex items-center gap-1 text-[10.5px] text-slate-400">
+      <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono text-[10px]">1</kbd>
+      <span>–</span>
+      <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono text-[10px]">5</kbd>
+      <span>切換</span>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 主要內容區 (嚴格 100vh 剩餘空間，零捲動)                                 -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 min-h-0 p-2.5 overflow-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 定義・診斷・A1/A2與目標 (Sub-tabs: 1A, 1B)                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-1" class="tab-panel active gap-2">
+      <!-- Sub-tab bar -->
+      <div class="shrink-0 flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-sub-group="t1" data-sub="1A" class="sub-btn px-3 py-1 rounded-lg text-xs font-bold bg-medTeal text-white shadow-sm transition">
+            1A. 診斷標準・目標・OGTT 判定器
+          </button>
+          <button type="button" data-sub-group="t1" data-sub="1B" class="sub-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            1B. A1GDM vs A2GDM 分類與處置差異
+          </button>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="cite-badge cite-ada">ADA 2026/2027</span>
+          <span class="cite-badge cite-acog">ACOG PB 190</span>
+          <span class="cite-badge cite-tw">2025台灣指引</span>
+        </div>
+      </div>
+
+      <!-- Sub-tab 1A -->
+      <div id="sub-1A" data-sub-group="t1" class="sub-panel active flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- 左欄 -->
+        <div class="lg:col-span-6 flex flex-col gap-2.5 min-h-0">
+          <!-- 孕早期篩檢 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-medTeal">孕早期篩檢（首次產檢 / &lt; 15 週）— 排除顯性糖尿病 Overt DM</h2>
+              <span class="cite-badge cite-ada">ADA 2027</span>
+            </div>
+            <p class="text-[11.5px] text-slate-700 leading-snug">
+              <strong>高風險對象：</strong>亞裔 BMI ≥ 23、前胎 GDM、一等親 DM 史、PCOS、高血壓。診斷同非孕期：
+            </p>
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200 text-center text-xs">
+              <div><div class="text-[10px] text-slate-500">空腹 FPG</div><div class="font-bold text-slate-800">≥ 126 mg/dL</div></div>
+              <div class="border-x border-slate-200"><div class="text-[10px] text-slate-500">HbA1c</div><div class="font-bold text-slate-800">≥ 6.5%</div></div>
+              <div><div class="text-[10px] text-slate-500">75g OGTT 2h</div><div class="font-bold text-slate-800">≥ 200 mg/dL</div></div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] text-amber-900 leading-snug">
+              <strong>★ ADA 2027 輕度高血糖註記：</strong>孕早期若 <strong>FPG 110–125</strong> 或 <strong>A1C 5.9–6.4%</strong>，不良妊娠風險較高，應提早衛教或治療；若已因 FPG 110–125 啟動胰島素，<strong>24–28 週不需重測 GDM 篩檢</strong>。
+            </div>
+          </div>
+
+          <!-- 24-28 週常規篩檢 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex-1 min-h-0 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-medTeal">24–28 週常規篩檢策略比較（單位：mg/dL）</h2>
+              <span class="cite-badge cite-tw">台灣公費 One-step</span>
+            </div>
+            <div class="rounded-lg border border-slate-200 overflow-hidden flex-1">
+              <table class="w-full h-full text-left border-collapse text-[11.5px]">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-[10.5px]">
+                    <th class="p-1.5 w-1/4">策略 / 指引</th>
+                    <th class="p-1.5 w-1/2">執行方式與切點</th>
+                    <th class="p-1.5">判定條件</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr class="bg-teal-50/40">
+                    <td class="p-1.5 align-top">
+                      <div class="font-bold text-medTeal">One-step</div>
+                      <div class="text-[10px] text-slate-500">IADPSG / WHO / ADA<br><strong class="text-medTeal">台灣國健署公費</strong></div>
+                    </td>
+                    <td class="p-1.5 align-top space-y-1">
+                      <div class="font-semibold text-slate-800">空腹 75g OGTT（0, 1, 2h）</div>
+                      <div class="flex flex-wrap gap-1 text-[10.5px]">
+                        <span class="px-1.5 py-0.5 bg-white border border-teal-200 rounded font-mono">0h ≥ 92</span>
+                        <span class="px-1.5 py-0.5 bg-white border border-teal-200 rounded font-mono">1h ≥ 180</span>
+                        <span class="px-1.5 py-0.5 bg-white border border-teal-200 rounded font-mono">2h ≥ 153</span>
+                      </div>
+                    </td>
+                    <td class="p-1.5 align-top">
+                      <span class="inline-block px-1.5 py-0.5 rounded bg-medTeal text-white font-bold text-[10.5px]">任 1 項達標</span>
+                      <div class="text-[10.5px] text-slate-600 mt-0.5">即確診 GDM</div>
+                    </td>
+                  </tr>
+                  <tr class="bg-white">
+                    <td class="p-1.5 align-top">
+                      <div class="font-bold text-slate-800">Two-step</div>
+                      <div class="text-[10px] text-slate-500">ACOG 偏好<br>(Carpenter-Coustan)</div>
+                    </td>
+                    <td class="p-1.5 align-top space-y-0.5">
+                      <div><strong>Step 1：</strong>非空腹 50g（1h ≥130/135/140）</div>
+                      <div><strong>Step 2：</strong>異常者空腹 100g（0, 1, 2, 3h）</div>
+                      <div class="flex flex-wrap gap-1 text-[10.5px]">
+                        <span class="px-1 py-0.5 bg-slate-50 border border-slate-200 rounded font-mono">0h ≥95</span>
+                        <span class="px-1 py-0.5 bg-slate-50 border border-slate-200 rounded font-mono">1h ≥180</span>
+                        <span class="px-1 py-0.5 bg-slate-50 border border-slate-200 rounded font-mono">2h ≥155</span>
+                        <span class="px-1 py-0.5 bg-slate-50 border border-slate-200 rounded font-mono">3h ≥140</span>
+                      </div>
+                    </td>
+                    <td class="p-1.5 align-top">
+                      <span class="inline-block px-1.5 py-0.5 rounded bg-slate-700 text-white font-bold text-[10.5px]">≥ 2 項達標</span>
+                      <div class="text-[10.5px] text-slate-600 mt-0.5">100g 確診</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄 -->
+        <div class="lg:col-span-6 flex flex-col gap-2.5 min-h-0">
+          <!-- 血糖控制目標 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-medTeal">自我血糖監測（SMBG）控制目標</h2>
+              <span class="cite-badge cite-acog">ADA / ACOG 一致</span>
+            </div>
+            <table class="w-full text-[11.5px] border-collapse rounded-lg overflow-hidden border border-slate-200">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-[10.5px]">
+                  <th class="p-1.5 text-left">測量時點</th>
+                  <th class="p-1.5 text-center text-medTeal">A1GDM（純飲食）</th>
+                  <th class="p-1.5 text-center text-indigo-700">A2GDM（用胰島素，含下限）</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-center">
+                <tr>
+                  <td class="p-1.5 text-left font-medium text-slate-800">空腹（Fasting）</td>
+                  <td class="p-1.5 font-mono font-bold text-medTeal">&lt; 95 mg/dL</td>
+                  <td class="p-1.5 font-mono font-bold text-indigo-700">70 – 95 mg/dL</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="p-1.5 text-left font-medium text-slate-800">餐後 1 小時（1h PP）</td>
+                  <td class="p-1.5 font-mono font-bold text-medTeal">&lt; 140 mg/dL</td>
+                  <td class="p-1.5 font-mono font-bold text-indigo-700">110 – 140 mg/dL</td>
+                </tr>
+                <tr>
+                  <td class="p-1.5 text-left font-medium text-slate-800">餐後 2 小時（2h PP）</td>
+                  <td class="p-1.5 font-mono font-bold text-medTeal">&lt; 120 mg/dL</td>
+                  <td class="p-1.5 font-mono font-bold text-indigo-700">100 – 120 mg/dL</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- CGM 與 HbA1c -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-slate-800">CGM 孕期專屬目標 ＆ HbA1c（輔助）</h2>
+              <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">不可用 GMI/eA1C 取代孕期 A1C</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-1.5">
+                <div class="text-[9.5px] text-emerald-700 font-semibold">TIR (63–140)</div>
+                <div class="font-bold text-emerald-800 text-sm">&gt; 70%</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5">
+                <div class="text-[9.5px] text-amber-700 font-semibold">TAR (&gt;140)</div>
+                <div class="font-bold text-amber-800 text-sm">&lt; 25%</div>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 rounded-lg p-1.5">
+                <div class="text-[9.5px] text-rose-700 font-semibold">TBR (&lt;63)</div>
+                <div class="font-bold text-rose-800 text-sm">&lt; 4%</div>
+              </div>
+              <div class="bg-red-50 border border-red-200 rounded-lg p-1.5">
+                <div class="text-[9.5px] text-red-700 font-semibold">TBR (&lt;54)</div>
+                <div class="font-bold text-red-800 text-sm">&lt; 1%</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600">
+              <strong>HbA1c：</strong>理想 <strong>&lt; 6.0%</strong>（防低血糖可放寬至 &lt; 7.0%），因孕期紅血球更新加速，僅作輔助參考。
+            </p>
+          </div>
+
+          <!-- 互動工具：75g OGTT 判定器 -->
+          <div class="bg-slate-800 text-white rounded-xl shadow-sm p-3 flex-1 min-h-0 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] font-bold">互動判定</span>
+                <h3 class="text-xs font-bold">75g OGTT 快速判定器（One-step）</h3>
+              </div>
+              <button type="button" id="ogtt-reset" class="text-[10.5px] text-slate-400 hover:text-white underline">清除</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 my-1">
+              <div>
+                <label for="ogtt-0h" class="block text-[10.5px] text-slate-300 mb-0.5">空腹 0h <span class="text-slate-400">(≥92)</span></label>
+                <input id="ogtt-0h" type="number" placeholder="mg/dL" class="w-full px-2 py-1 rounded-lg bg-slate-700 border border-slate-600 text-white text-xs font-mono focus:outline-none focus:border-teal-400" />
+              </div>
+              <div>
+                <label for="ogtt-1h" class="block text-[10.5px] text-slate-300 mb-0.5">1 小時 <span class="text-slate-400">(≥180)</span></label>
+                <input id="ogtt-1h" type="number" placeholder="mg/dL" class="w-full px-2 py-1 rounded-lg bg-slate-700 border border-slate-600 text-white text-xs font-mono focus:outline-none focus:border-teal-400" />
+              </div>
+              <div>
+                <label for="ogtt-2h" class="block text-[10.5px] text-slate-300 mb-0.5">2 小時 <span class="text-slate-400">(≥153)</span></label>
+                <input id="ogtt-2h" type="number" placeholder="mg/dL" class="w-full px-2 py-1 rounded-lg bg-slate-700 border border-slate-600 text-white text-xs font-mono focus:outline-none focus:border-teal-400" />
+              </div>
+            </div>
+            <div id="ogtt-result" class="rounded-lg bg-slate-700/70 border border-slate-600 px-2.5 py-1.5 flex items-center justify-between text-xs">
+              <span class="text-slate-300 text-[11px]">輸入任一或三項數值即時判定...</span>
+              <span class="px-2 py-0.5 rounded bg-slate-600 text-slate-200 font-semibold text-[10.5px]">待輸入</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 1B: A1GDM vs A2GDM -->
+      <div id="sub-1B" data-sub-group="t1" class="sub-panel flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- 左：定義與比較表 (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <h2 class="text-sm font-bold text-medTeal">A1GDM vs A2GDM 分類與臨床處置差異（White's Classification）</h2>
+            <span class="cite-badge cite-acog">ACOG PB 190</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-900">A1GDM（佔 70–85%）</div>
+              <p class="text-emerald-800 text-[11.5px] mt-0.5">單靠<strong>飲食與運動（生活型態介入）</strong>即可將血糖控制在目標範圍內。</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+              <div class="font-bold text-indigo-900">A2GDM（佔 15–30%）</div>
+              <p class="text-indigo-800 text-[11.5px] mt-0.5">生活型態介入無法達標，需加上<strong>藥物治療（胰島素或口服藥）</strong>。</p>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 overflow-hidden flex-1">
+            <table class="w-full h-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-800 text-white text-[11px]">
+                  <th class="p-2 w-1/4">比較面向</th>
+                  <th class="p-2 w-[37.5%] text-emerald-300">A1GDM（純飲食運動）</th>
+                  <th class="p-2 w-[37.5%] text-indigo-300">A2GDM（藥物治療）</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-[11.5px]">
+                <tr>
+                  <td class="p-2 font-semibold bg-slate-50">SMBG 目標</td>
+                  <td class="p-2">僅看上限（&lt;95 / &lt;140 / &lt;120）</td>
+                  <td class="p-2 font-medium text-indigo-900">須兼顧<strong>下限防低血糖</strong>（70–95 / 110–140 / 100–120）</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-semibold bg-slate-50">SMBG 頻率</td>
+                  <td class="p-2">初始每日 4 次；穩定後可視情況減頻</td>
+                  <td class="p-2">維持較高頻率（台灣指引建議<strong>每日 4–7 次</strong>）</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-semibold bg-slate-50">胎兒健康評估<br>(NST / BPP)</td>
+                  <td class="p-2">控制良好者通常<strong>不需常規提前</strong>安排</td>
+                  <td class="p-2 font-bold text-indigo-800">自 32 週起，每週 1–2 次 NST / BPP</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-semibold bg-slate-50">建議生產時機<br>(控制良好下)</td>
+                  <td class="p-2 font-mono font-bold text-emerald-700">39+0 – 40+6 週（不需 39 週前引產）</td>
+                  <td class="p-2 font-mono font-bold text-indigo-700">39+0 – 39+6 週安排生產</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-semibold bg-slate-50">產後轉 T2D 風險</td>
+                  <td class="p-2">較一般孕婦高</td>
+                  <td class="p-2 font-bold text-rose-700">風險更高，且進展速度通常較快</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 右：臨床實務重點 (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-2.5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex-1 flex flex-col gap-2.5">
+            <h3 class="text-xs font-bold text-slate-800 border-b border-slate-100 pb-1.5">門診實務珍珠（Clinical Pearls）</h3>
+            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs space-y-1">
+              <div class="font-bold text-amber-900">1. 分類是「動態」的</div>
+              <p class="text-amber-800 leading-relaxed text-[11.5px]">
+                24–28 週確診時可能是 A1GDM，但 <strong>30–36 週</strong>胎盤荷爾蒙阻抗達高峰，若後續加上胰島素即轉為 <strong>A2GDM</strong>，產科端的 NST/BPP 監測與生產時機須<strong>同步升級</strong>。
+              </p>
+            </div>
+            <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs space-y-1">
+              <div class="font-bold text-blue-900">2. 與孕前糖尿病（PGDM）區隔</div>
+              <p class="text-blue-800 leading-relaxed text-[11.5px]">
+                A1 / A2 專指妊娠糖尿病（GDM）。若為孕前已存在之 T1D/T2D 或孕早期確診之顯性糖尿病（Overt DM），不歸類於 A1/A2GDM（舊版 White's 屬 <strong>Class B 以上</strong>），其先天畸形風險與監測強度皆不同。
+              </p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1 mt-auto">
+              <div class="font-bold text-slate-800">3. 給病人的衛教重點</div>
+              <p class="text-slate-600 leading-relaxed text-[11.5px]">
+                進入 A2GDM 並非媽媽「沒努力」，而是胎盤阻抗過強的生理現象；及早用藥保護胎兒，比硬撐低醣挨餓安全得多。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: 未控風險與機轉圖解                                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-2" class="tab-panel gap-2.5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 h-full">
+        <!-- 左欄：Pedersen 假說 SVG 流程圖 (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <h2 class="text-xs font-bold text-medTeal">核心病理機轉：Pedersen 假說示意圖</h2>
+            <span class="cite-badge cite-study">HAPO 連續線性關係</span>
+          </div>
+
+          <!-- Custom Crisp SVG Diagram -->
+          <div class="flex-1 flex items-center justify-center py-1">
+            <svg viewBox="0 0 380 390" class="w-full h-full max-h-[370px]" role="img" aria-label="Pedersen 假說病理機轉流程圖">
+              <defs>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                </marker>
+                <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+                </marker>
+              </defs>
+
+              <!-- Step 1: Maternal Hyperglycemia -->
+              <rect x="65" y="8" width="250" height="44" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="1.8" />
+              <text x="190" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">母體高血糖（未妥善控制）</text>
+              <text x="190" y="43" text-anchor="middle" font-size="10" fill="#b91c1c">Maternal Hyperglycemia</text>
+
+              <!-- Arrow 1 -->
+              <line x1="190" y1="52" x2="190" y2="82" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)" />
+              <rect x="115" y="57" width="150" height="18" rx="4" fill="#ccfbf1" />
+              <text x="190" y="69" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">葡萄糖經胎盤 GLUT1 單向通過</text>
+
+              <!-- Step 2: Fetal Hyperglycemia -->
+              <rect x="65" y="86" width="250" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="190" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">胎兒高血糖（母體胰島素不通過）</text>
+              <text x="190" y="119" text-anchor="middle" font-size="9.5" fill="#b45309">刺激胎兒胰臟 β 細胞過度增生</text>
+
+              <!-- Arrow 2 -->
+              <line x1="190" y1="126" x2="190" y2="152" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)" />
+
+              <!-- Step 3: Fetal Hyperinsulinemia -->
+              <rect x="45" y="156" width="290" height="44" rx="10" fill="#dc2626" />
+              <text x="190" y="176" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">胎兒高胰島素血症（核心驅動）</text>
+              <text x="190" y="192" text-anchor="middle" font-size="10" fill="#fecaca">Fetal Hyperinsulinemia (Anabolic Hormone)</text>
+
+              <!-- Branching lines -->
+              <path d="M 190 200 L 190 218 M 68 218 L 312 218 M 68 218 L 68 234 M 190 218 L 190 234 M 312 218 L 312 234" stroke="#64748b" stroke-width="1.5" fill="none" />
+
+              <!-- Outcome 1: Macrosomia -->
+              <rect x="8" y="236" width="120" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="68" y="253" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">巨嬰症 / LGA</text>
+              <text x="68" y="268" text-anchor="middle" font-size="9.5" fill="#475569">肩腹脂肪堆積</text>
+              <text x="68" y="282" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">→ 肩難產・剖腹產</text>
+
+              <!-- Outcome 2: Neonatal Hypoglycemia -->
+              <rect x="134" y="236" width="112" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="190" y="253" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">新生兒低血糖</text>
+              <text x="190" y="268" text-anchor="middle" font-size="9.5" fill="#475569">斷臍糖分中斷</text>
+              <text x="190" y="282" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">殘留高胰島素</text>
+
+              <!-- Outcome 3: RDS -->
+              <rect x="252" y="236" width="120" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="312" y="253" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">呼吸窘迫 RDS</text>
+              <text x="312" y="268" text-anchor="middle" font-size="9.5" fill="#475569">抑制肺表面張力素</text>
+              <text x="312" y="282" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">延遲肺部成熟</text>
+
+              <!-- Bottom row: Polyhydramnios & Stillbirth -->
+              <rect x="8" y="312" width="176" height="58" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4" />
+              <text x="96" y="330" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">羊水過多 ＆ 早產</text>
+              <text x="96" y="345" text-anchor="middle" font-size="9.5" fill="#c2410c">胎兒滲透性利尿 → 子宮過度撐大</text>
+              <text x="96" y="359" text-anchor="middle" font-size="9.5" fill="#c2410c">誘發早期宮縮與破水</text>
+
+              <rect x="196" y="312" width="176" height="58" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4" />
+              <text x="284" y="330" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">缺氧・紅血球增多・死胎</text>
+              <text x="284" y="345" text-anchor="middle" font-size="9.5" fill="#b91c1c">高代謝耗氧 → 相對缺氧/黃疸</text>
+              <text x="284" y="359" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">極端高血糖致胎死腹中</text>
+            </svg>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-[11px] text-emerald-900 leading-snug">
+            <span class="cite-badge cite-study mr-1">ACHOIS & MFMU</span>
+            <strong>正向實證：</strong>妥善飲食、監測與適時胰島素治療，可將<strong>巨嬰症、肩難產與子癇前症風險降低約 50% 以上</strong>。
+          </div>
+        </div>
+
+        <!-- 右欄：風險比較長條圖 + 長期風險 (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-2.5 min-h-0">
+          <!-- 風險橫向長條圖 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-slate-800">未控 GDM vs 一般孕婦：核心併發症發生率對照</h2>
+              <div class="flex items-center gap-2 text-[10px]">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>未控/高風險 GDM</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block"></span>一般孕婦基準</span>
+              </div>
+            </div>
+
+            <div class="space-y-2 my-1 text-[11px]">
+              <!-- Item 1 -->
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold text-slate-800">新生兒低血糖（母體控制不良 vs 整體 GDM）</span>
+                  <span class="font-mono font-bold text-rose-700">25–50% <span class="text-slate-400 font-normal">(整體 5–15%)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden relative">
+                  <div class="bg-rose-500 h-2.5 rounded-full" style="width: 50%"></div>
+                  <div class="bg-slate-400/70 h-2.5 rounded-full absolute top-0 left-0" style="width: 15%"></div>
+                </div>
+              </div>
+              <!-- Item 2 -->
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold text-slate-800">巨嬰症（≥4,000g）/ LGA</span>
+                  <span class="font-mono font-bold text-rose-700">15–45% <span class="text-slate-400 font-normal">(一般 8–10%)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden relative">
+                  <div class="bg-rose-500 h-2.5 rounded-full" style="width: 45%"></div>
+                  <div class="bg-slate-400/70 h-2.5 rounded-full absolute top-0 left-0" style="width: 10%"></div>
+                </div>
+              </div>
+              <!-- Item 3 -->
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold text-slate-800">剖腹產率（失控合併巨嬰 vs 一般孕婦）</span>
+                  <span class="font-mono font-bold text-amber-700">30–40%+ <span class="text-slate-400 font-normal">(飲食17%/用藥25%/一般9.5%)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden relative">
+                  <div class="bg-amber-500 h-2.5 rounded-full" style="width: 40%"></div>
+                  <div class="bg-slate-400/70 h-2.5 rounded-full absolute top-0 left-0" style="width: 9.5%"></div>
+                </div>
+              </div>
+              <!-- Item 4 -->
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold text-slate-800">肩難產（GDM 合併 ≥4,000g；≥4,500g 可達 20–40%）</span>
+                  <span class="font-mono font-bold text-rose-700">10–20% <span class="text-slate-400 font-normal">(一般 0.2–3%)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden relative">
+                  <div class="bg-rose-500 h-2.5 rounded-full" style="width: 20%"></div>
+                  <div class="bg-slate-400/70 h-2.5 rounded-full absolute top-0 left-0" style="width: 3%"></div>
+                </div>
+              </div>
+              <!-- Item 5 -->
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold text-slate-800">子癇前症（FPG ≥115 vs FPG &lt;115）<span class="cite-badge cite-acog ml-1">ACOG</span></span>
+                  <span class="font-mono font-bold text-rose-700">18% <span class="text-slate-400 font-normal">(FPG &lt;115 約 9.8%)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden relative">
+                  <div class="bg-rose-500 h-2.5 rounded-full" style="width: 18%"></div>
+                  <div class="bg-slate-400/70 h-2.5 rounded-full absolute top-0 left-0" style="width: 9.8%"></div>
+                </div>
+              </div>
+              <!-- Item 6 -->
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold text-slate-800">胎死腹中（Stillbirth，未控且 FPG ≥105–115）</span>
+                  <span class="font-mono font-bold text-red-700">2 – 4 倍風險 <span class="text-slate-400 font-normal">(絕對率 &lt;1%；飲食控制良好幾乎不增)</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="text-[10.5px] text-slate-500 border-t border-slate-100 pt-1">
+              <strong>鑑別註記：</strong>24–28 週才發生的 GDM 因器官已發育完成，<strong>不會</strong>如孕前糖尿病（PGDM）顯著增加重大先天畸形。
+            </div>
+          </div>
+
+          <!-- 長期影響卡片 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-xs font-bold text-indigo-900">長期影響（母體終生與子代代謝）</h3>
+              <span class="cite-badge cite-ada">ADA / ACOG</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200">
+                <div class="text-[10px] text-indigo-700 font-semibold">母體未來罹患 T2D</div>
+                <div class="text-sm font-bold text-indigo-900">50% – 70%</div>
+                <div class="text-[10px] text-indigo-700">一般女性 <strong>7–10 倍</strong></div>
+              </div>
+              <div class="p-2 rounded-lg bg-amber-50 border border-amber-200">
+                <div class="text-[10px] text-amber-800 font-semibold">下一胎 GDM 復發率</div>
+                <div class="text-sm font-bold text-amber-900">30% – 50%</div>
+                <div class="text-[10px] text-amber-800">母體 CVD 亦增 1.5–2x</div>
+              </div>
+              <div class="p-2 rounded-lg bg-rose-50 border border-rose-200">
+                <div class="text-[10px] text-rose-800 font-semibold">子代肥胖 / T2D</div>
+                <div class="text-sm font-bold text-rose-900">2 – 4 倍</div>
+                <div class="text-[10px] text-rose-800">兒童期至成年期風險</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 飲食運動・斷醣風險・NST/BPP監控 (Sub-tabs: 3A, 3B, 3C, 3D)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-3" class="tab-panel gap-2">
+      <!-- Sub-tab bar -->
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1">
+          <button type="button" data-sub-group="t3" data-sub="3A" class="sub-btn px-2.5 py-1 rounded-lg text-[11.5px] font-bold bg-medTeal text-white shadow-sm transition">
+            3A. MNT 原則 ＆ 60kg/BMI 23 範例
+          </button>
+          <button type="button" data-sub-group="t3" data-sub="3B" class="sub-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            3B. 為什麼不能斷醣 ＆ 少量多餐原理
+          </button>
+          <button type="button" data-sub-group="t3" data-sub="3C" class="sub-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            3C. 母體/胎兒常規監控 ＆ 產後追蹤
+          </button>
+          <button type="button" data-sub-group="t3" data-sub="3D" class="sub-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            3D. 胎兒健康評估：NST ＆ BPP 詳解
+          </button>
+        </div>
+        <div class="hidden xl:flex items-center gap-1">
+          <span class="cite-badge cite-ada">ADA</span>
+          <span class="cite-badge cite-tw">2025台灣指引</span>
+          <span class="cite-badge cite-study">NEJM Rizzo</span>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3A: MNT & 60kg/BMI 23 具體飲食運動範例 -->
+      <div id="sub-3A" data-sub-group="t3" class="sub-panel active flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- 左欄：MNT 核心 + 互動 IOM 體重 (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-2.5 min-h-0">
+          <!-- MNT 底線 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-medTeal">MNT 三大營養素底線 ＆「2332」分配</h2>
+              <span class="cite-badge cite-tw">2025台灣指引</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+              <div class="p-1.5 rounded-lg bg-teal-50 border border-teal-200">
+                <div class="text-[10px] text-teal-700 font-semibold">碳水 (35–50%)</div>
+                <div class="font-bold text-slate-900">≥ 175 g/日</div>
+              </div>
+              <div class="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[10px] text-slate-500 font-semibold">蛋白質</div>
+                <div class="font-bold text-slate-900">≥ 71 g/日</div>
+              </div>
+              <div class="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[10px] text-slate-500 font-semibold">膳食纖維</div>
+                <div class="font-bold text-slate-900">25–28 g/日</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1 text-center text-[10.5px]">
+              <div class="p-1 rounded bg-amber-50 border border-amber-200"><strong class="text-amber-800">早 20%</strong><div class="text-[9.5px] text-amber-700">CHO 15–30g</div></div>
+              <div class="p-1 rounded bg-slate-50 border border-slate-200"><strong>午 30%</strong><div class="text-[9.5px] text-slate-500">低 GI 為主</div></div>
+              <div class="p-1 rounded bg-slate-50 border border-slate-200"><strong>晚 30%</strong><div class="text-[9.5px] text-slate-500">定時定量</div></div>
+              <div class="p-1 rounded bg-teal-50 border border-teal-200"><strong class="text-medTeal">點心 20%</strong><div class="text-[9.5px] text-teal-700">2–3 次</div></div>
+            </div>
+          </div>
+
+          <!-- 互動 IOM 體重 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-slate-800">互動 IOM 孕期增重標準（點選孕前 BMI）</h2>
+              <span class="cite-badge cite-acog">IOM / ACOG</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1" id="bmi-buttons">
+              <button type="button" data-bmi="under" class="bmi-btn py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">&lt; 18.5</button>
+              <button type="button" data-bmi="normal" class="bmi-btn py-1 rounded-lg text-[11px] font-bold border border-medTeal bg-medTeal text-white shadow-sm">18.5–24.9</button>
+              <button type="button" data-bmi="over" class="bmi-btn py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">25–29.9</button>
+              <button type="button" data-bmi="obese" class="bmi-btn py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">≥ 30.0</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200 text-center">
+              <div>
+                <div class="text-[10px] text-slate-500">孕期總增重目標</div>
+                <div id="bmi-total" class="text-sm font-bold text-medTeal">11.5 – 16 kg</div>
+              </div>
+              <div class="border-l border-slate-200">
+                <div class="text-[10px] text-slate-500">中後期每週增重</div>
+                <div id="bmi-weekly" class="text-sm font-bold text-slate-800">約 0.42 kg/週</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 運動處方 -->
+          <div class="bg-emerald-50 rounded-xl border border-emerald-200 shadow-sm p-3 flex-1 flex flex-col justify-center gap-1">
+            <div class="text-xs font-bold text-emerald-900">具體運動處方（無產科禁忌症下）</div>
+            <p class="text-[11.5px] text-emerald-800 leading-relaxed">
+              • <strong>每週 150 分鐘</strong>中等強度有氧（如快走、孕婦瑜珈、固定式腳踏車；每日 20–50 分鐘，單次 ≤ 1 小時）。<br />
+              • <strong class="underline decoration-emerald-600">黃金餐後 10–15 分鐘散步</strong>：三餐後立即輕鬆散步，對壓低餐後 1–2 小時血糖最有效。
+            </p>
+          </div>
+        </div>
+
+        <!-- 右欄：60kg / BMI 23 具體範例菜單 (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <div>
+              <h2 class="text-xs font-bold text-medTeal">臨床實例：孕前 60kg / BMI 23（中後期熱量 ~1,900–2,000 kcal）</h2>
+              <p class="text-[10.5px] text-slate-500">總碳水約 <strong>195–210g（13–14 份 CHO，1 份 = 15g）</strong>，符合 ≥175g 底線並採 2332 分散</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-teal-50 text-medTeal border border-teal-200 text-[10.5px] font-bold">門診衛教範本</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 my-1.5 text-[11.5px] flex-1">
+            <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200 flex flex-col justify-between">
+              <div class="flex justify-between font-bold text-amber-900"><span>早餐（減醣關鍵）</span><span class="font-mono">2 份 CHO (30g)</span></div>
+              <p class="text-slate-700 text-[11px] mt-1">全麥吐司 1 片（或無糖燕麥 3 匙）＋水煮蛋 2 顆＋無糖豆漿 240mL＋燙青菜。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-teal-50/60 border border-teal-200 flex flex-col justify-between">
+              <div class="flex justify-between font-bold text-teal-900"><span>早點心（約 10:00）</span><span class="font-mono">1 份 CHO (15g)</span></div>
+              <p class="text-slate-700 text-[11px] mt-1">低 GI 水果 1 份（如芭樂半顆 / 小蘋果 1 顆）＋無調味堅果 1 湯匙。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between">
+              <div class="flex justify-between font-bold text-slate-900"><span>午餐（30%）</span><span class="font-mono">4 份 CHO (60g)</span></div>
+              <p class="text-slate-700 text-[11px] mt-1">糙米/五穀飯 1 碗（約 160g）＋掌心大清蒸魚或雞胸肉＋2 碗深綠色蔬菜（先菜肉、後飯）。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-teal-50/60 border border-teal-200 flex flex-col justify-between">
+              <div class="flex justify-between font-bold text-teal-900"><span>午點心（約 15:30）</span><span class="font-mono">1 份 CHO (15g)</span></div>
+              <p class="text-slate-700 text-[11px] mt-1">無糖優格 150g（或鮮奶 240mL）＋奇亞籽 1 匙（或蘇打餅 2–3 片）。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between">
+              <div class="flex justify-between font-bold text-slate-900"><span>晚餐（30%）</span><span class="font-mono">4 份 CHO (60g)</span></div>
+              <p class="text-slate-700 text-[11px] mt-1">藜麥飯/地瓜（約 1 碗量）＋瘦牛肉/豆腐 2–3 份＋2 碗多色蔬菜＋好油烹調。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-indigo-50/60 border border-indigo-200 flex flex-col justify-between">
+              <div class="flex justify-between font-bold text-indigo-900"><span>睡前點心（防酮尿）</span><span class="font-mono">1 份 CHO (15g)</span></div>
+              <p class="text-slate-700 text-[11px] mt-1">全麥蘇打餅 3 片＋起司 1 片（或鮮奶 240mL）。<em>※ 若隔天空腹 ≥95 則改純蛋白或取消。</em></p>
+            </div>
+          </div>
+
+          <div class="bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 text-[11px] text-rose-900">
+            <strong>避開地雷：</strong>含糖飲料、果汁、白稀飯、勾芡羹湯、精緻麵包糕點；進食順序採<strong>「蔬菜 → 蛋白質 → 澱粉」</strong>可顯著平緩餐後血糖上升。
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3B: 為什麼不能斷醣 & 少量多餐原理 -->
+      <div id="sub-3B" data-sub-group="t3" class="sub-panel flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- 左欄：斷醣風險與 175g 公式 (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-rose-700">為什麼孕婦 CHO 不能太少？（加速飢餓生理）</h2>
+            <span class="cite-badge cite-study">NEJM Rizzo / IOM DRI</span>
+          </div>
+          <p class="text-[11px] text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-200 leading-snug">
+            <strong>加速飢餓（Accelerated Starvation）：</strong>胎兒經 <strong>GLUT1</strong> 持續單向消耗母體葡萄糖，加上胎盤荷爾蒙（hPL）促進脂肪分解，孕婦斷醣或空腹過久極快就會產酮。
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2 rounded-lg bg-rose-50 border border-rose-200">
+              <div class="font-bold text-rose-900">1. 飢餓性酮症 ＆ 神經發育</div>
+              <p class="text-rose-800 mt-0.5 leading-snug">酮體自由通過胎盤；研究顯示母體長期酮血症與子代兒童期 <strong>IQ 較低、認知發展受損</strong>相關（嚴禁生酮）。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-amber-50 border border-amber-200">
+              <div class="font-bold text-amber-900">2. 游離脂肪酸（FFA）上升</div>
+              <p class="text-amber-800 mt-0.5 leading-snug">脂肪分解與代償高脂飲食致 FFA/TG 升高，反而<strong>惡化胰島素阻抗</strong>並刺激胎兒脂肪堆積。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900">3. 熱量不足致 FGR / SGA</div>
+              <p class="text-slate-600 mt-0.5 leading-snug">為避打針而不吃澱粉，導致母體體重不增反減，增加<strong>胎兒生長受限</strong>風險。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900">4. 微量營養素與纖維缺乏</div>
+              <p class="text-slate-600 mt-0.5 leading-snug">缺乏葉酸、B 群與膳食纖維，加重孕期便祕與腸道菌相失衡。</p>
+            </div>
+          </div>
+          <!-- 175g 公式圖解 -->
+          <div class="bg-slate-800 text-white rounded-lg p-2.5 flex items-center justify-between text-center text-xs">
+            <div class="flex-1"><div class="text-[9.5px] text-slate-300">母體大腦最低需求</div><div class="font-bold text-teal-300 font-mono">130 g</div></div>
+            <div class="font-bold text-slate-400">+</div>
+            <div class="flex-1"><div class="text-[9.5px] text-slate-300">胎兒大腦與胎盤</div><div class="font-bold text-teal-300 font-mono">33 g</div></div>
+            <div class="font-bold text-slate-400">+</div>
+            <div class="flex-1"><div class="text-[9.5px] text-slate-300">安全緩衝</div><div class="font-bold text-teal-300 font-mono">12 g</div></div>
+            <div class="font-bold text-slate-400">=</div>
+            <div class="flex-1 bg-teal-600/40 rounded py-1 border border-teal-400/50"><div class="text-[9.5px] text-teal-100">每日最低門檻</div><div class="font-bold text-white font-mono">175 g/日</div></div>
+          </div>
+        </div>
+
+        <!-- 右欄：少量多餐原理與 3 大陷阱 (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-medTeal">為什麼「3 正餐 + 2–3 點心」優於三大餐？</h2>
+            <span class="cite-badge cite-ada">MNT 核心策略</span>
+          </div>
+          <div class="space-y-1.5 text-[11.5px] text-slate-700">
+            <div class="p-2 rounded-lg bg-teal-50/60 border border-teal-200">
+              <strong class="text-teal-900">1. 吃足 175g CHO 又不爆血糖的唯一解法：</strong>若硬塞在三大餐（每餐 ~60g CHO），餐後幾乎必超標；拆成 5–6 餐可把血糖波峰壓平。
+            </div>
+            <div class="p-2 rounded-lg bg-teal-50/60 border border-teal-200">
+              <strong class="text-teal-900">2. 縮短空腹時間、防範酮尿：</strong>餐間與睡前點心維持穩定基礎葡萄糖供應，避免啟動加速飢餓。
+            </div>
+            <div class="p-2 rounded-lg bg-teal-50/60 border border-teal-200">
+              <strong class="text-teal-900">3. 順應中後期子宮壓迫：</strong>24 週後胃部受壓迫、易逆流，少量多餐體感上更好執行。
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-1.5 space-y-1.5">
+            <div class="text-xs font-bold text-amber-800">⚠ 門診衛教必提醒：3 個「分散吃」常見陷阱</div>
+            <ul class="text-[11px] text-slate-700 space-y-1 list-disc pl-4 leading-snug">
+              <li><strong>是「總量拆分」，不是「額外加餐」：</strong>正餐沒減量又多吃點心，會導致總熱量與體重爆表。</li>
+              <li><strong>點心勿單吃純澱粉/水果：</strong>每份點心（15g CHO）應搭配<strong>蛋白質或好油脂</strong>（如豆漿+堅果、蘋果+起司）。</li>
+              <li><strong>睡前點心須個別化：</strong>孕前肥胖、無酮尿且吃了睡前點心反而隔天<strong>空腹 ≥95</strong> 者，應改純蛋白或取消。</li>
+            </ul>
+            <div class="text-[10.5px] text-slate-500 bg-slate-50 p-1.5 rounded border border-slate-200">
+              <strong>核心觀念：</strong>若已吃足基本 175g CHO 仍超標，代表該啟動胰島素，<strong>絕不可靠挨餓換血糖數字</strong>。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3C: 母體/胎兒常規監控 & 產後追蹤 -->
+      <div id="sub-3C" data-sub-group="t3" class="sub-panel flex-1 min-h-0 grid-cols-1 lg:grid-cols-3 gap-2.5">
+        <!-- 母體監控 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-medTeal">1. 母體端常規監控</h2>
+            <span class="cite-badge cite-tw">2025台灣指引</span>
+          </div>
+          <ul class="text-[11.5px] text-slate-700 space-y-2 leading-snug">
+            <li><strong>SMBG 頻率：</strong>A1GDM <strong>每日 4 次</strong>（空腹＋三餐後）；A2GDM 或不穩者建議<strong>每日 7 次</strong>（三餐前後＋睡前）。</li>
+            <li><strong>回診檢視：</strong>每 <strong>1–2 週</strong>檢視血糖日誌（穩定後可拉長至 2–4 週）。</li>
+            <li><strong>血壓與尿蛋白：</strong>每次產檢必測，防妊娠高血壓與子癇前症。</li>
+            <li><strong>晨間尿酮：</strong>體重不增反減或疑似過度節食者加測，排除飢餓酮症。</li>
+            <li><strong>HbA1c：</strong>A1GDM 不常規測；A2GDM 台灣指引建議每 1–2 個月測一次輔助。</li>
+          </ul>
+        </div>
+
+        <!-- 胎兒生長超音波與生產時機 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-medTeal">2. 胎兒生長超音波 ＆ 生產時機</h2>
+            <span class="cite-badge cite-acog">ACOG PB 190</span>
+          </div>
+          <div class="space-y-1.5 text-[11.5px] text-slate-700">
+            <p><strong>追蹤頻率：</strong>28–32 週起每 <strong>3–4 週</strong>追蹤一次（AC 腹圍、EFW 預估體重、AFI 羊水量）。</p>
+            <div class="p-2 rounded-lg bg-red-50 border border-red-300 text-red-900 text-[11px]">
+              <strong>⚠ 紅旗指標：</strong>即使母體血糖在邊緣值，若 <strong>AC &gt; 第 75 百分位</strong>或合併羊水過多，應提早啟動用藥或收緊目標。
+            </div>
+          </div>
+          <div class="space-y-1 text-[11px]">
+            <div class="flex justify-between p-1.5 rounded bg-emerald-50 border border-emerald-200"><span>A1GDM 控制良好</span><strong class="font-mono text-emerald-800">39+0 – 40+6 週</strong></div>
+            <div class="flex justify-between p-1.5 rounded bg-teal-50 border border-teal-200"><span>A2GDM 控制良好</span><strong class="font-mono text-medTeal">39+0 – 39+6 週</strong></div>
+            <div class="flex justify-between p-1.5 rounded bg-amber-50 border border-amber-200"><span>控制不佳 / 併發症</span><strong class="font-mono text-amber-800">37 – 38 週</strong></div>
+            <div class="flex justify-between p-1.5 rounded bg-rose-50 border border-rose-200"><span>EFW ≥ 4,500g</span><strong class="text-rose-800">討論剖腹產</strong></div>
+          </div>
+        </div>
+
+        <!-- 產後追蹤 SOP -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-indigo-800">3. 產後追蹤 SOP（極易漏項）</h2>
+            <span class="cite-badge cite-ada">ADA 2027</span>
+          </div>
+          <div class="space-y-2 text-[11.5px]">
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900">產後立即（24–72h）</div>
+              <p class="text-slate-600 text-[11px]">胎盤娩出後阻抗驟降，多數可<strong>立即停用胰島素</strong>，監測空腹/餐後血糖確認即可。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-red-50 border border-red-200">
+              <div class="flex justify-between font-bold text-red-900"><span>產後 4–12 週（必做）</span><span class="text-[10px] bg-red-600 text-white px-1.5 rounded">禁代用 A1C</span></div>
+              <p class="text-red-800 text-[11px] mt-0.5">做 <strong>75g OGTT</strong>（非孕期標準）。此時不可用 HbA1c（受孕期紅血球更新與失血影響失真）。</p>
+            </div>
+            <div class="p-2 rounded-lg bg-teal-50 border border-teal-200">
+              <div class="font-bold text-teal-900">終生長期追蹤</div>
+              <p class="text-teal-800 text-[11px]">OGTT 正常者仍須<strong>每 1–3 年</strong>篩檢；<strong>鼓勵哺乳</strong>改善胰島素敏感度；糖尿病前期可考慮 Metformin。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3D: 胎兒健康評估 NST & BPP 詳解 -->
+      <div id="sub-3D" data-sub-group="t3" class="sub-panel flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- 左：NST + 為什麼要做 (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-2.5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <h2 class="text-xs font-bold text-medTeal">1. NST（無壓力測試，Non-Stress Test）</h2>
+              <span class="cite-badge cite-acog">反映急性缺氧</span>
+            </div>
+            <p class="text-[11.5px] text-slate-700 leading-snug">
+              <strong>做法：</strong>綁胎心音/宮縮儀（CTG），無宮縮下觀察 <strong>20 分鐘</strong>（無反應可延至 40 分鐘排除胎兒熟睡）。
+            </p>
+            <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+              <strong>Reactive（正常反應型）：</strong>20 分鐘內至少 <strong>2 次胎心加速</strong><br />
+              • <strong>≥ 32 週：</strong>上升 ≥ 15 bpm、持續 ≥ 15 秒<br />
+              • <strong>&lt; 32 週：</strong>上升 ≥ 10 bpm、持續 ≥ 10 秒
+            </div>
+            <p class="text-[11px] text-slate-600"><strong>Non-reactive：</strong>可能是熟睡或缺氧，須進一步做 <strong>BPP</strong> 確認。</p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex-1 flex flex-col justify-between gap-1.5">
+            <h2 class="text-xs font-bold text-indigo-900 border-b border-slate-100 pb-1">為什麼 A2GDM 要做？（32 週起每週 1–2 次）</h2>
+            <div class="space-y-1.5 text-[11.5px] text-slate-700">
+              <p><strong>1. 防範無預警胎死腹中：</strong>高血糖環境耗氧高，孕晚期易胎盤衰退致缺氧/酸中毒。</p>
+              <div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900">
+                <strong>2. 極高陰性預測值（NPV &gt; 99%）：</strong>只要 NST Reactive 或 BPP 8–10 分，代表<strong>未來 1 週內死胎機率 &lt; 0.1%（&lt; 1/1,000）</strong>，讓醫師安心待產、避免過早分娩。
+              </div>
+              <p class="text-[11px] text-slate-600"><strong>缺氧時指標消失順序：</strong>先失 NST 加速 → 呼吸運動 → 胎動 → 最後才是張力；<strong>羊水過少</strong>則反映慢性胎盤灌流不足。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：BPP 5 項評分表 (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-medTeal">2. BPP（胎兒生理活動評估，滿分 10 分）</h2>
+            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-bold">Modified BPP = NST + 羊水量</span>
+          </div>
+          <div class="rounded-lg border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse text-[11.5px]">
+              <thead>
+                <tr class="bg-slate-800 text-white text-[10.5px]">
+                  <th class="p-1.5 w-1/4">評估項目（30 min）</th>
+                  <th class="p-1.5">達標標準（得 2 分；未達 0 分）</th>
+                  <th class="p-1.5 w-1/6 text-center">缺氧類型</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-1.5 font-semibold">1. NST</td><td class="p-1.5">呈反應型（Reactive）</td><td class="p-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">急性</span></td></tr>
+                <tr class="bg-slate-50/50"><td class="p-1.5 font-semibold">2. 胎兒呼吸運動</td><td class="p-1.5">至少 1 次持續 ≥ 30 秒的呼吸動作</td><td class="p-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">急性</span></td></tr>
+                <tr><td class="p-1.5 font-semibold">3. 胎動</td><td class="p-1.5">至少 3 次明顯肢體或軀幹活動</td><td class="p-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">急性</span></td></tr>
+                <tr class="bg-slate-50/50"><td class="p-1.5 font-semibold">4. 胎兒張力 (Tone)</td><td class="p-1.5">至少 1 次肢體伸展後回屈，或手掌張開再握拳</td><td class="p-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">急性</span></td></tr>
+                <tr class="bg-blue-50/40"><td class="p-1.5 font-semibold text-blue-900">5. 羊水量 (MVP)</td><td class="p-1.5 font-medium text-blue-900">最大單一垂直羊水囊（MVP）<strong>≥ 2 cm</strong></td><td class="p-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">慢性</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-800">8 – 10 分（正常）</div>
+              <div class="text-[10.5px] text-emerald-700">缺氧機率極低，常規追蹤</div>
+            </div>
+            <div class="p-2 rounded-lg bg-amber-50 border border-amber-200">
+              <div class="font-bold text-amber-800">6 分（不確定）</div>
+              <div class="text-[10.5px] text-amber-700">24h 內重測；足月考慮引產</div>
+            </div>
+            <div class="p-2 rounded-lg bg-red-50 border border-red-200">
+              <div class="font-bold text-red-800">≤ 4 分（異常）</div>
+              <div class="text-[10.5px] text-red-700">高度懷疑缺氧，多評估分娩</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: 藥物查證（胰島素/口服/禁用）(Sub-tabs: 4A, 4B, 4C)              -->
+    <!-- ===================================================================== -->
+    <section id="tab-4" class="tab-panel gap-2">
+      <!-- Sub-tab bar -->
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-sub-group="t4" data-sub="4A" class="sub-btn px-3 py-1 rounded-lg text-xs font-bold bg-medTeal text-white shadow-sm transition">
+            4A. 胰島素查證表（含 Apidra ＆ Toujeo）+ MDI 試算
+          </button>
+          <button type="button" data-sub-group="t4" data-sub="4B" class="sub-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            4B. 口服藥二線定位（Metformin / Glyburide）
+          </button>
+          <button type="button" data-sub-group="t4" data-sub="4C" class="sub-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            4C. 孕期禁用／不建議之 6 大降血糖藥
+          </button>
+        </div>
+        <div class="hidden xl:flex items-center gap-1">
+          <span class="cite-badge cite-fda">FDA PLLR</span>
+          <span class="cite-badge cite-study">EXPECT Trial</span>
+          <span class="cite-badge cite-ada">ADA 2027</span>
+        </div>
+      </div>
+
+      <!-- Sub-tab 4A: 胰島素查證表 + MDI 計算器 -->
+      <div id="sub-4A" data-sub-group="t4" class="sub-panel active flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- 左：FDA/TFDA 胰島素查證表 (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h2 class="text-xs font-bold text-medTeal">FDA / 台灣 TFDA 孕期胰島素查證表（不通過胎盤・第一線首選）</h2>
+            <span class="cite-badge cite-fda">FDA PLLR / 台灣仿單</span>
+          </div>
+          <div class="rounded-lg border border-slate-200 overflow-hidden flex-1">
+            <table class="w-full h-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-slate-800 text-white text-[10px]">
+                  <th class="p-1.5 w-[12%]">類別</th>
+                  <th class="p-1.5 w-[22%]">學名 / 常見商品名</th>
+                  <th class="p-1.5 w-[16%]">臨床定位</th>
+                  <th class="p-1.5">FDA PLLR 查證與臨床實務重點</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-emerald-50/40">
+                  <td class="p-1.5 font-bold text-medTeal">速效</td>
+                  <td class="p-1.5"><strong>Aspart</strong> (NovoRapid)<br><strong>Lispro</strong> (Humalog)</td>
+                  <td class="p-1.5"><span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">第一線首選</span></td>
+                  <td class="p-1.5">控餐後高血糖；孕期前瞻性 RCT 數據最充分，廣泛證實安全有效。</td>
+                </tr>
+                <tr class="bg-amber-50/30">
+                  <td class="p-1.5 font-bold text-amber-800">速效</td>
+                  <td class="p-1.5"><strong>Glulisine</strong> (<strong>Apidra</strong>)</td>
+                  <td class="p-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">非首選/非禁忌</span></td>
+                  <td class="p-1.5">舊分級 Cat C，缺乏大型孕期專屬 RCT。GDM 新起始優先選 Aspart/Lispro；孕前已穩定使用者可視情況續用或轉換。</td>
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="p-1.5 font-bold text-medTeal">中/長效</td>
+                  <td class="p-1.5"><strong>NPH</strong> / <strong>Glargine U-100</strong> (Lantus)</td>
+                  <td class="p-1.5"><span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">第一線首選</span></td>
+                  <td class="p-1.5">控空腹高血糖；NPH 經驗最久，Glargine U-100 觀察性與實務安全數據豐富且調量靈活。</td>
+                </tr>
+                <tr class="bg-amber-50/30">
+                  <td class="p-1.5 font-bold text-amber-800">超長效</td>
+                  <td class="p-1.5"><strong>Glargine U-300</strong> (<strong>Toujeo</strong>)</td>
+                  <td class="p-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">非首選/非禁忌</span></td>
+                  <td class="p-1.5">安全性推論自 U-100；作用 36h 需間隔 3–4 天調量，不利孕晚期快速調量與產後停藥防低血糖（轉換時單位量常需 +10–14%）。</td>
+                </tr>
+                <tr>
+                  <td class="p-1.5 font-bold text-slate-700">超長效</td>
+                  <td class="p-1.5"><strong>Degludec</strong> (Tresiba)</td>
+                  <td class="p-1.5"><span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">二線/特定</span></td>
+                  <td class="p-1.5"><span class="cite-badge cite-study">EXPECT</span> 證實非劣性；但半衰期 &gt;42h，孕期快速調量與產後防低血糖較不易操作。</td>
+                </tr>
+                <tr class="bg-slate-100/70 text-slate-500">
+                  <td class="p-1.5 font-bold">長效</td>
+                  <td class="p-1.5 line-through">Detemir (Levemir)</td>
+                  <td class="p-1.5"><span class="px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 font-bold text-[10px]">已停產</span></td>
+                  <td class="p-1.5">過去唯一有孕期 RCT 之長效筆，原廠已全球停產下市。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-lg px-2.5 py-1 text-[11px] text-red-900">
+            <strong>⚠ 孕週劑量警訊：</strong>16–36 週需求每週約線性上升 5%；但<strong> 36 週後若胰島素需求突然大幅下降，須高度警覺胎盤功能衰退！</strong>
+          </div>
+        </div>
+
+        <!-- 右：啟動時機 + MDI 試算器 (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-2.5">
+          <!-- 啟動時機 -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex-1 flex flex-col gap-1.5">
+            <h3 class="text-xs font-bold text-slate-800 border-b border-slate-100 pb-1">胰島素啟動時機（符合任一即啟動）</h3>
+            <ul class="text-[11px] text-slate-700 space-y-1.5 leading-snug">
+              <li><strong class="text-medTeal">1. MNT 1–2 週未達標：</strong>同一時段 <strong>≥ 20–30%</strong>（每週 2–3 次以上）超標。</li>
+              <li><strong class="text-amber-700">2. 空腹高血糖為主：</strong>連續 <strong>3–5 天 ≥ 95</strong>，不必等滿 2 週即啟動睡前基礎。</li>
+              <li><strong class="text-slate-900">3. 初診即顯著偏高：</strong>FPG <strong>≥ 110–120</strong> 或餐後 <strong>≥ 180–200</strong>，縮短觀察或直接給藥。</li>
+              <li><strong class="text-rose-700">4. 胎兒過度生長：</strong>超音波 <strong>AC &gt; 第 75 百分位</strong>或羊水過多。</li>
+            </ul>
+          </div>
+
+          <!-- 互動 MDI 劑量試算 -->
+          <div class="bg-slate-800 text-white rounded-xl shadow-sm p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] font-bold">試算</span>
+                <h3 class="text-xs font-bold">MDI 起始劑量 (ACOG)</h3>
+              </div>
+              <div class="flex items-center gap-1">
+                <label for="mdi-weight" class="text-[10.5px] text-slate-300">體重</label>
+                <input id="mdi-weight" type="number" value="65" min="35" max="150" class="w-14 px-1.5 py-0.5 rounded bg-slate-700 border border-slate-600 text-white text-xs font-mono text-center focus:outline-none focus:border-teal-400" />
+                <span class="text-[10.5px] text-slate-400">kg</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center bg-slate-700/70 rounded-lg p-2 border border-slate-600 text-[11px]">
+              <div><div class="text-[9.5px] text-slate-300">總日量 0.7–1.0</div><div id="mdi-tdd" class="font-bold text-teal-300 font-mono">46 – 65 U</div></div>
+              <div class="border-x border-slate-600"><div class="text-[9.5px] text-slate-300">基礎 ~50%</div><div id="mdi-basal" class="font-bold text-white font-mono">23 – 33 U</div></div>
+              <div><div class="text-[9.5px] text-slate-300">每餐前 ~50%/3</div><div id="mdi-bolus" class="font-bold text-white font-mono">8 – 11 U</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 4B: 口服藥二線定位 -->
+      <div id="sub-4B" data-sub-group="t4" class="sub-panel flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <h2 class="text-sm font-bold text-slate-800">為什麼 ADA / ACOG / 台灣指引不把口服藥列為第一線？</h2>
+            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10.5px] font-bold">僅限不能打/拒打時考慮</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-slate-900">1. 會通過胎盤，缺乏子代長期代謝安全性定論</strong>
+              <p class="text-slate-600 text-[11.5px] mt-0.5">Metformin 與 Glyburide 皆通過胎盤。<span class="cite-badge cite-study">MiG TOFU</span> 追蹤見孕期暴露於 Metformin 之子代兒童期<strong>體脂/BMI 略高</strong>趨勢。</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-slate-900">2. 中後期失敗率高，常仍須加打胰島素</strong>
+              <p class="text-slate-600 text-[11.5px] mt-0.5">隨 28–36 週胎盤阻抗上升，單用 Metformin 約 <strong>25–46%</strong> 最終仍須加上胰島素。</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-slate-900">3. 特定產科禁忌與新生兒風險</strong>
+              <p class="text-slate-600 text-[11.5px] mt-0.5">見右側 Metformin 與 Glyburide 個別風險說明。</p>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-[11.5px] text-blue-900">
+            <strong>英國 NICE NG3 差異 ＆ 實務例外：</strong>NICE 允許飲食無效先用 Metformin（但 FPG ≥126 或合併巨嬰/羊水過多仍須直接打胰島素）。實務上極度肥胖、胰島素阻抗極高者，經醫病共享決策（SDM）有時會併用 Metformin 減少胰島素總量。
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-2.5">
+          <div class="bg-amber-50 rounded-xl border border-amber-200 shadow-sm p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-bold text-amber-950">Metformin（二線首選口服藥）</h3>
+                <span class="cite-badge cite-ada">ADA 2027</span>
+              </div>
+              <p class="text-xs text-amber-900 leading-relaxed">
+                若孕婦無法安全施打或充分溝通後仍拒絕胰島素，優先於 Glyburide 考慮。
+              </p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-white border border-amber-300 text-xs text-red-800">
+              <strong>⚠ 明確禁用情境：</strong>合併<strong>高血壓、子癇前症、或胎兒生長受限（IUGR / SGA）風險者</strong>應避免使用（可能增加 SGA 風險）。
+            </div>
+          </div>
+
+          <div class="bg-rose-50 rounded-xl border border-rose-200 shadow-sm p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-bold text-rose-950">Glyburide（磺醯脲類）</h3>
+                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">極少使用</span>
+              </div>
+              <p class="text-xs text-rose-900 leading-relaxed">
+                通過胎盤刺激胎兒胰島素分泌，臨床證據顯示其導致<strong>新生兒低血糖</strong>與<strong>巨嬰症</strong>之風險顯著高於胰島素與 Metformin。
+              </p>
+            </div>
+            <div class="text-[11px] text-rose-800 font-semibold">→ ADA / ACOG 均明確不建議作為第一線。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 4C: 6 大禁用/不建議降血糖藥 -->
+      <div id="sub-4C" data-sub-group="t4" class="sub-panel flex-1 min-h-0 grid-cols-1">
+        <div class="bg-white rounded-xl border border-red-200 shadow-sm p-3.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-red-100 pb-1.5">
+            <h2 class="text-sm font-bold text-red-700">⚠ 孕期禁用／不建議使用之 6 大降血糖藥紅燈警示表</h2>
+            <span class="cite-badge cite-fda">FDA PLLR / ADA 2027</span>
+          </div>
+          <div class="rounded-lg border border-slate-200 overflow-hidden my-1.5 flex-1">
+            <table class="w-full h-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-red-700 text-white text-[11px]">
+                  <th class="p-2 w-1/5">藥物類別</th>
+                  <th class="p-2 w-1/5">常見藥品舉例</th>
+                  <th class="p-2 w-1/6 text-center">孕期建議</th>
+                  <th class="p-2">不建議／禁用之核心原因與機轉</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-[11.5px]">
+                <tr class="bg-red-50/40">
+                  <td class="p-2 font-bold text-red-900">GLP-1 RA / GIP</td>
+                  <td class="p-2">Semaglutide, Liraglutide, Tirzepatide</td>
+                  <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold text-[10px]">禁用</span></td>
+                  <td class="p-2">動物試驗見<strong>致畸胎性、胎兒生長受限與流產</strong>；長效製劑（如 Semaglutide）備孕前須停藥洗脫（Washout）至少 2 個月。</td>
+                </tr>
+                <tr class="bg-red-50/40">
+                  <td class="p-2 font-bold text-red-900">SGLT2 抑制劑</td>
+                  <td class="p-2">Empagliflozin, Dapagliflozin</td>
+                  <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold text-[10px]">禁用</span></td>
+                  <td class="p-2">動物試驗顯示中晚期影響<strong>胎兒腎臟發育（腎盂擴張）</strong>；且孕期酮症體質併用 SGLT2i 極易誘發致命之<strong>正常血糖型 DKA（eDKA）</strong>。</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-800">DPP-4 抑制劑</td>
+                  <td class="p-2">Sitagliptin, Linagliptin</td>
+                  <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold text-[10px]">不建議</span></td>
+                  <td class="p-2">缺乏足夠人類孕期安全性與長期子代數據，無臨床必要冒險使用。</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="p-2 font-bold text-slate-800">TZD 類</td>
+                  <td class="p-2">Pioglitazone</td>
+                  <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold text-[10px]">不建議</span></td>
+                  <td class="p-2">會通過胎盤；動物試驗見<strong>胎兒生長受限與發育遲緩</strong>，且造成母體體液滯留水腫。</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-800">Meglitinides</td>
+                  <td class="p-2">Repaglinide, Nateglinide</td>
+                  <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold text-[10px]">不建議</span></td>
+                  <td class="p-2">缺乏孕期安全實證，且有母體與新生兒低血糖風險。</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="p-2 font-bold text-slate-800">α-葡萄糖苷酶抑制劑</td>
+                  <td class="p-2">Acarbose</td>
+                  <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold text-[10px]">不建議</span></td>
+                  <td class="p-2">雖腸道吸收極少，但孕期臨床實證有限且嚴重脹氣腹瀉副作用降低服藥順從性。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-[11px] text-slate-600">
+            <strong>臨床處置：</strong>若孕婦於懷孕前已服用上述藥物（特別是 GLP-1 RA / SGLT2i），一旦確認懷孕應<strong>立即停藥</strong>並轉為胰島素控制。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: 國際指引與文獻總表                                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-5" class="tab-panel gap-2.5">
+      <!-- 上半部：五大指引對照表 -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-medTeal">五大國際與台灣 GDM 臨床指引核心對照</h2>
+          <span class="cite-badge cite-ada">2025–2027 最新版</span>
+        </div>
+        <div class="rounded-lg border border-slate-200 overflow-hidden">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="bg-slate-800 text-white text-[10.5px]">
+                <th class="p-1.5 w-1/5">指引名稱</th>
+                <th class="p-1.5 w-1/6">篩檢策略</th>
+                <th class="p-1.5 w-1/6">第一線用藥</th>
+                <th class="p-1.5">核心特色與臨床更新重點</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="bg-teal-50/30">
+                <td class="p-1.5 font-bold text-medTeal">ADA 2026/2027</td>
+                <td class="p-1.5">One / Two-step</td>
+                <td class="p-1.5 font-bold">胰島素</td>
+                <td class="p-1.5">孕早期輕度高血糖（FPG 110–125 / A1C 5.9–6.4%）提早介入；CGM 孕期 TIR（63–140）報告；禁 GMI 代 A1C。</td>
+              </tr>
+              <tr>
+                <td class="p-1.5 font-bold text-slate-800">ACOG PB 190</td>
+                <td class="p-1.5">偏好 Two-step</td>
+                <td class="p-1.5 font-bold">胰島素</td>
+                <td class="p-1.5">產科實務標準：A1/A2GDM 分類、32 週起 NST/BPP、39 週生產時機、EFW ≥4,500g 討論剖腹產。</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="p-1.5 font-bold text-slate-800">IADPSG / WHO</td>
+                <td class="p-1.5">One-step (75g)</td>
+                <td class="p-1.5 font-bold">胰島素</td>
+                <td class="p-1.5">基於 HAPO 研究確立 75g OGTT 切點（92 / 180 / 153，任 1 項達標即確診）。</td>
+              </tr>
+              <tr class="bg-teal-50/30">
+                <td class="p-1.5 font-bold text-medTeal">2025 台灣母胎醫學會<br>＆ DAROC 指引</td>
+                <td class="p-1.5 font-bold text-medTeal">One-step (公費)</td>
+                <td class="p-1.5 font-bold">胰島素</td>
+                <td class="p-1.5">國健署公費補助 24–28 週 75g OGTT；納入「2332」餐次分配、A2GDM 每日 7 次 SMBG 與每 1–2 月測 A1C。</td>
+              </tr>
+              <tr>
+                <td class="p-1.5 font-bold text-slate-800">英國 NICE NG3</td>
+                <td class="p-1.5">高風險 75g</td>
+                <td class="p-1.5 font-bold text-amber-700">允許先 Metformin</td>
+                <td class="p-1.5">飲食無效可優先 Metformin（但 FPG ≥126 或合併巨嬰/羊水過多仍須直接打胰島素）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 下半部：實證文獻索引總表 -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex-1 min-h-0 flex flex-col justify-between">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+          <h2 class="text-xs font-bold text-slate-800">核心實證文獻與法規索引（Evidence Citation Index）</h2>
+          <span class="text-[10.5px] text-slate-500">供門診查證與衛教引用</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 my-1.5 text-[11px] flex-1">
+          <div class="p-2 rounded-lg bg-amber-50/60 border border-amber-200">
+            <div class="font-bold text-amber-900">HAPO Study (NEJM 2008)</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">證實母體血糖與巨嬰、剖腹產、新生兒低血糖呈連續性線性關係，奠定 IADPSG 切點基礎。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-emerald-50/60 border border-emerald-200">
+            <div class="font-bold text-emerald-900">ACHOIS & MFMU Trials</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">兩大里程碑 RCT：證實積極治療輕度 GDM 可將巨嬰、肩難產與子癇前症風險降低約 50%+。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-indigo-50/60 border border-indigo-200">
+            <div class="font-bold text-indigo-900">MiG & MiG TOFU</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">評估 Metformin 用於 GDM：約 46% 須加胰島素；長期追蹤觀察子代 7–9 歲體脂/BMI 略高趨勢。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-teal-50/60 border border-teal-200">
+            <div class="font-bold text-teal-900">EXPECT Trial (Lancet D&E)</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">證實超長效胰島素 Degludec 於孕期血糖控制不劣於 Detemir，惟超長半衰期操作須留意。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-rose-50/60 border border-rose-200">
+            <div class="font-bold text-rose-900">Rizzo et al. (NEJM 1991)</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">經典追蹤研究：母體孕期高酮血症（β-OHB）與子代兒童期智力（IQ）較低顯著相關。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-purple-50/60 border border-purple-200">
+            <div class="font-bold text-purple-900">FDA PLLR (2015 起)</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">取代舊制 A/B/C/D/X 分級，以臨床實證敘述孕期與哺乳期風險（含 Apidra / Toujeo 仿單查證）。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-blue-50/60 border border-blue-200">
+            <div class="font-bold text-blue-900">IOM DRI / Gestational Weight</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">制定孕期每日 175g CHO 最低門檻（130+33+緩衝）及依孕前 BMI 分層之增重目標。</p>
+          </div>
+          <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">White's Classification</div>
+            <p class="text-slate-700 mt-0.5 leading-snug">確立 A1GDM（純飲食）與 A2GDM（用藥）分級，直接連動產科 32 週 NST/BPP 與生產週數。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 主頁籤切換邏輯 (點擊 + 鍵盤 1–5 快捷鍵)
+    // =========================================================================
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function switchTab(tabNum) {
+      tabButtons.forEach(btn => {
+        const isActive = btn.dataset.tab === String(tabNum);
+        const badge = btn.querySelector('span:first-child');
+        if (isActive) {
+          btn.className = 'tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-medTeal text-white border-medTeal shadow-sm';
+          if (badge) badge.className = 'px-1 rounded bg-white/20 text-[10px] font-mono';
+        } else {
+          btn.className = 'tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all flex items-center gap-1 border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+          if (badge) badge.className = 'px-1 rounded bg-slate-200/80 text-slate-600 text-[10px] font-mono';
+        }
+      });
+
+      tabPanels.forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabNum}`);
+      });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        switchTab(e.key);
+      }
+    });
+
+    // =========================================================================
+    // 2. 子頁籤切換邏輯 (支援 Tab 1, Tab 3, Tab 4 獨立群組)
+    // =========================================================================
+    const subButtons = document.querySelectorAll('.sub-btn');
+
+    subButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const group = btn.dataset.subGroup;
+        const target = btn.dataset.sub;
+
+        // 更新同群組按鈕樣式
+        document.querySelectorAll(`.sub-btn[data-sub-group="${group}"]`).forEach(b => {
+          const isSelected = b.dataset.sub === target;
+          if (isSelected) {
+            b.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200', 'font-semibold');
+            b.classList.add('bg-medTeal', 'text-white', 'shadow-sm', 'font-bold');
+          } else {
+            b.classList.remove('bg-medTeal', 'text-white', 'shadow-sm', 'font-bold');
+            b.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200', 'font-semibold');
+          }
+        });
+
+        // 切換同群組面板
+        document.querySelectorAll(`.sub-panel[data-sub-group="${group}"]`).forEach(panel => {
+          panel.classList.toggle('active', panel.id === `sub-${target}`);
+        });
+      });
+    });
+
+    // =========================================================================
+    // 3. Tab 1A 互動工具：75g OGTT 快速判定器 (One-step 標準)
+    // =========================================================================
+    const ogtt0 = document.getElementById('ogtt-0h');
+    const ogtt1 = document.getElementById('ogtt-1h');
+    const ogtt2 = document.getElementById('ogtt-2h');
+    const ogttRes = document.getElementById('ogtt-result');
+    const ogttReset = document.getElementById('ogtt-reset');
+
+    function evaluateOGTT() {
+      const v0 = ogtt0.value !== '' ? parseFloat(ogtt0.value) : null;
+      const v1 = ogtt1.value !== '' ? parseFloat(ogtt1.value) : null;
+      const v2 = ogtt2.value !== '' ? parseFloat(ogtt2.value) : null;
+
+      if (v0 === null && v1 === null && v2 === null) {
+        ogttRes.className = 'rounded-lg bg-slate-700/70 border border-slate-600 px-2.5 py-1.5 flex items-center justify-between text-xs';
+        ogttRes.innerHTML = '<span class="text-slate-300 text-[11px]">輸入任一或三項數值即時判定...</span><span class="px-2 py-0.5 rounded bg-slate-600 text-slate-200 font-semibold text-[10.5px]">待輸入</span>';
+        return;
+      }
+
+      const abnormal = [];
+      if (v0 !== null && v0 >= 92) abnormal.push(`0h ${v0} (≥92)`);
+      if (v1 !== null && v1 >= 180) abnormal.push(`1h ${v1} (≥180)`);
+      if (v2 !== null && v2 >= 153) abnormal.push(`2h ${v2} (≥153)`);
+
+      if (abnormal.length > 0) {
+        ogttRes.className = 'rounded-lg bg-red-500/20 border border-red-400/50 px-2.5 py-1.5 flex items-center justify-between text-xs';
+        ogttRes.innerHTML = `<span class="text-red-200 font-medium text-[11px]">超標：${abnormal.join('、')}</span><span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold text-[10.5px] shrink-0 ml-2">確診 GDM</span>`;
+      } else {
+        const complete = v0 !== null && v1 !== null && v2 !== null;
+        ogttRes.className = 'rounded-lg bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-1.5 flex items-center justify-between text-xs';
+        ogttRes.innerHTML = `<span class="text-emerald-200 font-medium text-[11px]">${complete ? '三項皆在正常範圍內' : '已輸入項目正常（待補齊其餘）'}</span><span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10.5px] shrink-0 ml-2">${complete ? '正常通過' : '目前正常'}</span>`;
+      }
+    }
+
+    [ogtt0, ogtt1, ogtt2].forEach(el => el.addEventListener('input', evaluateOGTT));
+    ogttReset.addEventListener('click', () => {
+      ogtt0.value = '';
+      ogtt1.value = '';
+      ogtt2.value = '';
+      evaluateOGTT();
+    });
+
+    // =========================================================================
+    // 4. Tab 3A 互動工具：IOM 孕期增重標準切換
+    // =========================================================================
+    const bmiData = {
+      under:  { total: '12.5 – 18 kg',  weekly: '約 0.51 kg/週' },
+      normal: { total: '11.5 – 16 kg',  weekly: '約 0.42 kg/週' },
+      over:   { total: '7 – 11.5 kg',   weekly: '約 0.28 kg/週' },
+      obese:  { total: '5 – 9 kg',      weekly: '約 0.22 kg/週' },
+    };
+
+    const bmiBtns = document.querySelectorAll('.bmi-btn');
+    const bmiTotalEl = document.getElementById('bmi-total');
+    const bmiWeeklyEl = document.getElementById('bmi-weekly');
+
+    bmiBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.bmi;
+        bmiBtns.forEach(b => {
+          if (b === btn) {
+            b.className = 'bmi-btn py-1 rounded-lg text-[11px] font-bold border border-medTeal bg-medTeal text-white shadow-sm';
+          } else {
+            b.className = 'bmi-btn py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100';
+          }
+        });
+        bmiTotalEl.textContent = bmiData[key].total;
+        bmiWeeklyEl.textContent = bmiData[key].weekly;
+      });
+    });
+
+    // =========================================================================
+    // 5. Tab 4A 互動工具：MDI 起始總劑量試算
+    // =========================================================================
+    const mdiWeight = document.getElementById('mdi-weight');
+    const mdiTdd = document.getElementById('mdi-tdd');
+    const mdiBasal = document.getElementById('mdi-basal');
+    const mdiBolus = document.getElementById('mdi-bolus');
+
+    function calcMDI() {
+      const w = parseFloat(mdiWeight.value);
+      if (isNaN(w) || w <= 0) {
+        mdiTdd.textContent = '--';
+        mdiBasal.textContent = '--';
+        mdiBolus.textContent = '--';
+        return;
+      }
+      const low = Math.round(w * 0.7);
+      const high = Math.round(w * 1.0);
+      mdiTdd.textContent = `${low} – ${high} U`;
+      mdiBasal.textContent = `${Math.round(low * 0.5)} – ${Math.round(high * 0.5)} U`;
+      mdiBolus.textContent = `${Math.round((low * 0.5) / 3)} – ${Math.round((high * 0.5) / 3)} U`;
+    }
+
+    mdiWeight.addEventListener('input', calcMDI);
+    calcMDI();
+  </script>
+</body>
+</html>
