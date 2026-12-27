@@ -29,18 +29,6 @@
     }
   </script>
   <style>
-    @media (max-width: 768px) {
-  html, body {
-    height: auto !important;
-    min-height: 100vh;
-    overflow-y: auto !important;
-    overflow-x: hidden;
-  }
-  main {
-    overflow: visible !important;
-    height: auto !important;
-  }
-}
     /* 嚴格鎖定單頁免捲動架構 (100vh, overflow: hidden) */
     html, body {
       height: 100vh;
@@ -107,6 +95,18 @@
     input[type=number] {
       -moz-appearance: textfield;
     }
+        @media (max-width: 768px) {
+  html, body {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+  }
+  main {
+    overflow: visible !important;
+    height: auto !important;
+  }
+}
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none sm:select-auto">
